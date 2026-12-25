@@ -3,7 +3,21 @@
 Le format suit [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/), et le
 versionnage [SemVer](https://semver.org/lang/fr/).
 
-## [Non publié]
+## [1.0.1] - 2026-12-25
+
+### Corrigé
+
+- **Alsace-Moselle (57, 67, 68) : les sections à lettre sont lues.** Le paquet y exigeait
+  deux chiffres, alors que 351 communes sur 1 605 ont aussi des sections `0A` ou `AB`, dont
+  Strasbourg, Metz, Mulhouse et Colmar. Leurs références étaient refusées, et une seule
+  faisait échouer la colonne entière. La forme idu, 14 caractères, y reste la seule
+  acceptée et la seule rendue.
+- **Une section vide est refusée à l'assemblage.** En Alsace-Moselle, `idu_from_parts` et
+  `short_id_from_parts` la complétaient en `00`, une section que le cadastre n'a nulle
+  part. Dans les autres départements, elles la refusaient déjà.
+
+Toute référence que la `1.0.0` lisait rend la même chose, vérifié sur 179 505 références
+dont les 27 474 sections des trois départements.
 
 ### Modifié
 

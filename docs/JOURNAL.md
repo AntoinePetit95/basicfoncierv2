@@ -1,5 +1,17 @@
 # Journal
 
+## 2026-12-25 : lire les sections à lettre d'Alsace-Moselle (1.0.1)
+
+**Demande :** réparer les parcelles des communes d'Alsace-Moselle dont les sections ont des lettres.
+**Fait :**
+- `MOTIF_ALSACE_MOSELLE` admet `0A` et `AB` à côté de la section à deux chiffres, et rien d'autre.
+- Une section vide est refusée à l'assemblage, au lieu de donner une section `00` dans ces départements.
+- Version `1.0.1`, avec ce qui attendait sous « Non publié ».
+
+**Fichiers :** `basicfoncier/ref_cadastrale.py`, `basicfoncier/_internal/{motifs,composition_arrow}.py`, `tests/test_ref_cadastrale.py`, `pyproject.toml`, `README.md`, `CHANGELOG.md`, `docs/{VOCABULAIRE,MIGRATION,DECISIONS,BUGS,JOURNAL}.md`
+**Vérifié par :** `pytest` → 746 passed ; `ruff` propre ; comparaison à la `1.0.0` publiée sur 179 505 références, dont les 27 474 sections des trois départements : aucune valeur changée, 6 913 références lues en plus, toutes à section à lettre et de ces départements.
+**À savoir :** le cas `57463000AB1234` figurait parmi les références invalides des essais. L'essai avait tort, 184 des 223 sections de Metz ont une lettre : il est passé dans les valides.
+
 ## 2026-08-13 — Le banc d'essai apparie ses tours et refuse de conclure sans preuve
 
 **Demande :** rendre le banc d'essai capable de mesurer un écart de 5 %.
