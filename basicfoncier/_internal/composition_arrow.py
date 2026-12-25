@@ -6,10 +6,11 @@ Deux formes de sortie, toutes deux construites depuis la forme idu :
 - **id court** — la même référence débarrassée de ce qui se déduit : commune absorbée
   omise quand elle vaut ``000``, zéros de tête retirés de la section et du numéro.
 
-Le régime Alsace-Moselle n'a pas de forme courte. Ses sections étant numériques, rien
-n'y sépare la section du numéro : une référence raccourcie y serait illisible, et
+Le régime Alsace-Moselle n'a pas de forme courte. Rien n'y sépare une section en chiffres
+du numéro : une référence raccourcie y serait illisible, et
 :func:`~basicfoncier._internal.decomposition_arrow.normaliser` la rejetterait. Elle
-est donc laissée sous forme idu.
+est donc laissée sous forme idu, y compris quand sa section a une lettre : la forme rendue
+dépend du département seul.
 """
 
 from __future__ import annotations

@@ -52,6 +52,10 @@ _CONSEIL_TEXTE = (
     "n'est plus décomposable : convertissez la colonne à la lecture du fichier."
 )
 
+#: Ce qui tient la place d'une section vide. Complétée de zéros, elle se lirait « 00 »,
+#: une section en chiffres d'Alsace-Moselle ; aucun motif n'admet de blanc.
+_SECTION_VIDE = " " * LARGEURS["section"]
+
 #: La règle que l'assemblage impose à ses quatre champs.
 _EXIGENCE_MEME_NATURE = (
     "les quatre champs doivent être tous des chaînes, ou tous des pandas.Series."
@@ -92,8 +96,8 @@ def to_short_id(
 
     L'identifiant court omet ce qui se déduit : la commune absorbée quand elle est
     absente, les zéros de tête de la section et du numéro. **En Alsace-Moselle, la
-    forme idu est renvoyée telle quelle** : les sections y étant numériques, une
-    référence raccourcie n'y serait plus décomposable.
+    forme idu est renvoyée telle quelle** : la plupart des sections y sont en chiffres,
+    et rien ne les séparerait du numéro.
 
     :param ref: une référence cadastrale sous n'importe quelle forme, ou une colonne
     :param invalide: voir :func:`to_idu`
@@ -152,8 +156,9 @@ def idu_from_parts(
 ) -> str | pd.Series:
     """Assemble une référence de forme idu à partir de ses quatre champs.
 
-    Les champs sont complétés de zéros à gauche à leur largeur canonique. L'ordre des
-    arguments est celui de :func:`to_parts` — il diffère de celui de ``basicfoncier`` v1.
+    Les champs sont complétés de zéros à gauche à leur largeur canonique, sauf une section
+    vide, qui est refusée. L'ordre des arguments est celui de :func:`to_parts`, et diffère de
+    celui de ``basicfoncier`` v1.
 
     .. warning::
        **Paris, Lyon et Marseille.** Le champ insee d'une référence cadastrale y porte le
@@ -287,6 +292,7 @@ def _assembler(
     parties = dict(zip(CHAMPS, (insee, com_abs, section, numero), strict=True))
 
     if sont_des_textes(parties, _EXIGENCE_MEME_NATURE):
+        parties["section"] = parties["section"] or _SECTION_VIDE
         return "".join(parties[champ].zfill(LARGEURS[champ]) for champ in CHAMPS)
 
     return _assembler_colonnes(parties)
@@ -305,12 +311,9 @@ def _assembler_colonnes(parties: dict[str, pd.Series]) -> pd.Series:
             action="assembler",
         )
 
-    completees = [
-        pc.utf8_lpad(
-            en_colonne_arrow(parties[champ], pa.string()),
-            LARGEURS[champ],
-            padding="0",
-        )
-        for champ in CHAMPS
-    ]
+    champs = {champ: en_colonne_arrow(parties[champ], pa.string()) for champ in CHAMPS}
+    champs["section"] = pc.if_else(
+        pc.equal(champs["section"], ""), _SECTION_VIDE, champs["section"]
+    )
+    completees = [pc.utf8_lpad(champs[champ], LARGEURS[champ], padding="0") for champ in CHAMPS]
     return en_serie(pc.binary_join_element_wise(*completees, ""), index)

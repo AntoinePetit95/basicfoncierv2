@@ -24,6 +24,11 @@ REFERENCES_VALIDES = [
     ("78048AB1234", ("78048", "000", "AB", "1234")),
     ("972150000C0302", ("97215", "000", "0C", "0302")),
     ("57463123456789", ("57463", "123", "45", "6789")),
+    # Alsace-Moselle : deux chiffres, une lettre derrière un zéro, ou deux lettres.
+    ("57463000010012", ("57463", "000", "01", "0012")),
+    ("674820000A0012", ("67482", "000", "0A", "0012")),
+    ("68278000AB0012", ("68278", "000", "AB", "0012")),
+    ("68278123ZC3456", ("68278", "123", "ZC", "3456")),
     # Corse : le département s'écrit 2A ou 2B, dans toutes les formes.
     ("2A0040000H0011", ("2A004", "000", "0H", "0011")),
     ("2A004H11", ("2A004", "000", "0H", "0011")),
@@ -43,9 +48,19 @@ REFERENCES_INVALIDES = [
     "78048 H11",
     "AB048H11",
     # Quatorze caractères, mais pas une forme idu pour autant : hors Alsace-Moselle il
-    # faut une lettre de section, et en Alsace-Moselle il n'en faut pas.
+    # faut une lettre de section.
     "78048000120123",
-    "57463000AB1234",
+    # En Alsace-Moselle, la forme courte reste refusée, même quand la section a une lettre.
+    "68278AB12",
+    "67482A12",
+    "57463123AB12",
+    # Ni lettre suivie d'un chiffre, ni autre chiffre qu'un zéro devant une lettre : le
+    # cadastre n'y a aucune section de ces formes.
+    "68278000A10012",
+    "682780001A0012",
+    # Section absente, ou laissée en blancs.
+    "682780000012",
+    "68278000  0012",
     # La Corse n'admet que 2A et 2B, en majuscules : rien d'autre n'est un département.
     "2C004H11",
     "2a004H11",
@@ -63,6 +78,9 @@ FORMES = [
     ("78048AB1234", "78048000AB1234", "78048AB1234"),
     ("972150000C0302", "972150000C0302", "97215C302"),
     ("57463123456789", "57463123456789", "57463123456789"),
+    ("57463000AB1234", "57463000AB1234", "57463000AB1234"),
+    ("674820000A0012", "674820000A0012", "674820000A0012"),
+    ("68278000AB0012", "68278000AB0012", "68278000AB0012"),
     ("2A0040000H0011", "2A0040000H0011", "2A004H11"),
     ("2A004H11", "2A0040000H0011", "2A004H11"),
     ("2A004123AB1", "2A004123AB0001", "2A004123AB1"),
@@ -112,9 +130,10 @@ class TestIdentifiantCourt:
     def test_conserve_la_commune_absorbee_quand_elle_est_presente(self):
         assert to_short_id("78048123AB0001") == "78048123AB1"
 
-    def test_laisse_une_reference_d_alsace_moselle_sous_forme_idu(self):
-        """Ses sections étant numériques, une forme courte y serait illisible."""
-        assert to_short_id("57463123456789") == "57463123456789"
+    @pytest.mark.parametrize("ref", ["57463123456789", "68278000AB0012", "674820000A0012"])
+    def test_laisse_une_reference_d_alsace_moselle_sous_forme_idu(self, ref):
+        """La règle vaut pour le département entier, quelle que soit la section."""
+        assert to_short_id(ref) == ref
 
     def test_garde_un_chiffre_quand_le_numero_ne_vaut_que_des_zeros(self):
         assert to_short_id("780480000H0000") == "78048H0"
@@ -168,6 +187,27 @@ class TestAssemblageDepuisLesChamps:
         with pytest.raises(ReferenceCadastraleInvalide):
             idu_from_parts("78048", "000", "00", "0011")
 
+    @pytest.mark.parametrize("insee", ["57463", "67482", "68278"])
+    def test_refuse_une_section_vide_en_alsace_moselle(self, insee):
+        """Complétée de zéros, elle passerait pour une section « 00 », qui n'existe pas."""
+        with pytest.raises(ReferenceCadastraleInvalide):
+            idu_from_parts(insee, "000", "", "0012")
+
+    def test_refuse_une_section_vide_au_milieu_d_une_colonne(self):
+        champs = pd.DataFrame(
+            {"insee": "68278", "com_abs": "000", "section": ["01", "", "AB"], "numero": "0012"},
+            index=["a", "vide", "c"],
+        )
+        with pytest.raises(ReferenceCadastraleInvalide, match="'vide'"):
+            idu_from_parts(*(champs[champ] for champ in champs.columns))
+
+    def test_garde_absente_une_section_absente_d_une_colonne(self):
+        champs = pd.DataFrame(
+            {"insee": "68278", "com_abs": "000", "section": ["AB", None], "numero": "0012"}
+        )
+        assemblees = idu_from_parts(*(champs[champ] for champ in champs.columns))
+        assert assemblees.isna().tolist() == [False, True]
+
     def test_refuse_un_champ_plus_long_que_sa_largeur(self):
         with pytest.raises(ReferenceCadastraleInvalide):
             idu_from_parts("78048", "000", "0H", "12345")
@@ -217,10 +257,19 @@ class TestDecompositionScalaire:
         with pytest.raises(ReferenceCadastraleInvalide, match="'78048'"):
             to_parts("78048")
 
-    def test_une_forme_courte_est_refusee_en_alsace_moselle(self):
-        """Les sections y sont numériques : rien ne sépare la section du numéro."""
+    @pytest.mark.parametrize("ref", ["57463H11", "68278112", "68278AB12"])
+    def test_une_forme_courte_est_refusee_en_alsace_moselle(self, ref):
+        """Derrière une section en chiffres, rien ne la sépare du numéro."""
         with pytest.raises(ReferenceCadastraleInvalide):
-            to_parts("57463H11")
+            to_parts(ref)
+
+    def test_le_refus_d_une_forme_courte_d_alsace_moselle_dit_la_forme_attendue(self):
+        with pytest.raises(ReferenceCadastraleInvalide, match="67, 68\\) : les 14 caractères"):
+            to_parts("68278AB12")
+
+    @pytest.mark.parametrize("ref", ["78048000ab0011", "68278000ab0012"])
+    def test_garde_la_casse_recue_dans_les_deux_regimes(self, ref):
+        assert to_idu(ref) == ref
 
     def test_renvoie_des_valeurs_manquantes_quand_l_appelant_le_demande(self):
         assert all(pd.isna(part) for part in to_parts("78048", invalide="manquant"))
@@ -294,6 +343,22 @@ class TestMelangeDeFormes:
         attendu = ["78048", "78048", "57463", None, "78048"]
         parts = to_parts(pd.Series(refs))
         assert list(parts["insee"].astype(object).where(parts["insee"].notna(), None)) == attendu
+
+    @pytest.mark.parametrize(
+        ("fonction", "attendu"),
+        [
+            (to_idu, ["780480000H0011", "68278000AB0012", "67482000010012", "68278000ab0012"]),
+            (to_short_id, ["78048H11", "68278000AB0012", "67482000010012", "68278000ab0012"]),
+        ],
+    )
+    def test_lit_une_colonne_qui_mele_les_deux_regimes(self, fonction, attendu):
+        refs = pd.Series(["78048H11", "68278000AB0012", "67482000010012", "68278000ab0012", None])
+        lues = fonction(refs)
+        assert (list(lues[:4]), pd.isna(lues[4])) == (attendu, True)
+
+    def test_decompose_une_colonne_qui_mele_les_deux_regimes(self):
+        refs = pd.Series(["78048H11", "68278000AB0012", "67482000010012", "674820000A0012"])
+        assert list(to_parts(refs)["section"]) == ["0H", "AB", "01", "0A"]
 
     def test_decompose_une_colonne_entierement_de_forme_idu(self):
         parts = to_parts(pd.Series(["780480000H0011", "972150000C0302"]))

@@ -155,6 +155,9 @@ superficie.to_ha_a_ca(contenances.astype("category"))
 
 ## Questions tranchées et défauts corrigés dans le v2
 
+- 2026-12-25 sections à lettre d'Alsace-Moselle refusées → corrigé dans `_internal/motifs.py` (`test_ref_cadastrale.py`, listes `REFERENCES_VALIDES` et `FORMES`)
+- 2026-12-25 section vide assemblée en `00` → corrigé dans `ref_cadastrale.py` (`test_refuse_une_section_vide_en_alsace_moselle`)
+
 ### 2026-08-09 — Tranché : les codes commune de Paris et Lyon du v1 sont faux
 
 La question posée ici — Marseille recevait son code Insee réel (`13055`) alors que Paris et Lyon recevaient `75100` et `69300`, absents du répertoire Insee — **est tranchée par le propriétaire des données : ce sont deux valeurs fausses.**

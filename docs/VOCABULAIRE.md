@@ -10,17 +10,27 @@
   `insee (5) + commune absorbée (3) + section (2) + numéro (4)`, chaque champ complété par des zéros à gauche.
   Exemple : `780480000H0011`.
 
-- **id court** : la même référence sans les zéros de remplissage, 7 à 14 caractères. Forme usuelle en saisie humaine.
+- **id court** : la même référence sans les zéros de remplissage, 7 à 14 caractères. Forme usuelle en saisie humaine. L'Alsace-Moselle n'en a pas.
 
 - **Code insee commune** : 5 caractères identifiant la commune ou l'arrondissement.
 
 - **Commune absorbée** : 3 caractères, `000` si aucune. Commune fusionnée dans une commune nouvelle dont le cadastre conserve une numérotation propre.
 
-- **Section** : 2 caractères, division cadastrale de la commune. Alphanumérique — sauf en Alsace-Moselle.
+- **Section** : 2 caractères, division cadastrale de la commune. Elle se termine par une lettre, `0A` ou `AB`. En Alsace-Moselle, elle porte plus souvent deux chiffres.
 
 - **Numéro** : 4 caractères numériques, identifiant la parcelle dans sa section.
 
-- **Alsace-Moselle** : départements 57, 67, 68. Les sections y sont **entièrement numériques**. La détection de la section par recherche du dernier caractère alphabétique — celle qu'utilise le v1 — n'y fonctionne pas : ces références exigent un traitement séparé et le format idu strict (14 caractères, numérique).
+- **Alsace-Moselle** : départements 57, 67, 68. Une section y prend l'une de ces trois formes, comptées dans les fichiers du cadastre publiés par Etalab (édition du 1er septembre 2026, 27 474 sections, 1 605 communes) :
+
+  | Forme | Exemple | Sections |
+  |---|---|---|
+  | deux chiffres | `01` | 24 582 |
+  | deux lettres | `AB` | 1 992 |
+  | une lettre derrière un zéro | `0A` | 900 |
+
+  Les 2 892 sections à lettre sont dans 351 communes, dont Strasbourg, Metz, Mulhouse et Colmar, et 318 de ces communes mêlent les deux sortes. Aucune autre forme n'y existe, ni `A1`, ni `1A`, et aucune section ne s'appelle `00`.
+
+  Derrière une section en chiffres, rien ne la sépare du numéro : « 112 » peut être 1 et 12, ou 11 et 2. Ces trois départements n'ont donc pas de forme courte, y compris pour une section à lettre : seule la forme idu, 14 caractères, y est acceptée et rendue.
 
 - **Arrondissement municipal** : Paris, Lyon et Marseille sont découpées en arrondissements municipaux, qui portent chacun leur propre code Insee — Paris `75101` à `75120`, Lyon `69381` à `69389`, Marseille `13201` à `13216`.
 
