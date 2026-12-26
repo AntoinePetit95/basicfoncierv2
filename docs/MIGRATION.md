@@ -41,7 +41,7 @@ Dans tout ce document, **« le v1 » désigne `basicfoncier` 0.1** et **« le v2
 
 **Le module des références cadastrales est complet.** Trois différences de comportement en plus du changement d'ordre :
 
-- **Alsace-Moselle.** `to_short_id` y renvoie la forme idu inchangée : les sections y étant numériques, une référence raccourcie ne serait plus décomposable. Le v1 la raccourcissait quand même, produisant des identifiants que sa propre fonction de lecture rejette.
+- **Alsace-Moselle.** `to_short_id` y renvoie la forme idu inchangée : la plupart des sections y sont en chiffres, et une référence raccourcie ne serait plus décomposable. Le v1 la raccourcissait quand même, produisant des identifiants que sa propre fonction de lecture rejette. Depuis la `1.0.1`, les sections à lettre de ces départements (`0A`, `AB`) sont lues aussi ; le v1 et la `1.0.0` les refusaient.
 - **Zéros de la section.** Le v1 retire *tous* les zéros de la section (`section.replace("0", "")`), ce qui transforme aussi `A0` en `A`. Le v2 ne retire que les zéros de tête.
 - **Blancs de fin.** Une référence suivie d'un saut de ligne — `"780480000H0011\n"`, ce que produit une lecture de fichier texte mal découpée — est refusée. Le v1 l'acceptait. Si vos données en contiennent, appliquez `.str.strip()` avant l'appel : le v2 refuse de deviner.
 

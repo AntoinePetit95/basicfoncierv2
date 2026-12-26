@@ -94,8 +94,9 @@ Par défaut, une valeur illisible lève une erreur métier qui la situe et la no
 ReferenceCadastraleInvalide: 3 référence(s) cadastrale(s) invalide(s) sur 100000.
 Attendu : insee (5 caractères, 2A / 2B admis en Corse) + commune absorbée (3 chiffres,
 facultative) + section (1 ou 2 caractères se terminant par une lettre) + numéro (1 à 4
-chiffres) ; en Alsace-Moselle (départements 57, 67, 68) : exactement 14 chiffres. Reçu,
-aux positions [12, 4074, 88301] : ['7804', 'AB048H11', '78 48']. Passez
+chiffres) ; en Alsace-Moselle (départements 57, 67, 68) : les 14 caractères au complet,
+section de deux chiffres (01), d'une lettre derrière un zéro (0A) ou de deux lettres (AB).
+Reçu, aux positions [12, 4074, 88301] : ['7804', 'AB048H11', '78 48']. Passez
 invalide='manquant' pour les remplacer par des valeurs manquantes.
 ```
 
@@ -120,7 +121,7 @@ Tous les régimes cadastraux français sont couverts, et testés :
 | Métropole | cas général |
 | Corse | département `2A` / `2B` |
 | Outre-mer | département sur 3 caractères (`97215` → `972` + `15`) |
-| Alsace-Moselle | sections numériques ; seule la forme idu à 14 chiffres est acceptable |
+| Alsace-Moselle | sections en chiffres (`01`) ou à lettre (`0A`, `AB`) ; seule la forme idu, 14 caractères, est acceptée |
 | Paris, Lyon, Marseille | la référence porte le code d'**arrondissement**, pas celui de la commune |
 
 Ce dernier point mérite d'être connu : la parcelle du pilier Ouest de la tour Eiffel est `75107000CR0002` — `75107`, 7ᵉ arrondissement. Aucune parcelle parisienne ne porte `75056`, le code Insee de la commune de Paris.

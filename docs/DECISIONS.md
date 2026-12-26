@@ -1,5 +1,13 @@
 # Décisions
 
+## 2026-12-25 : les trois formes de section d'Alsace-Moselle
+
+**Contexte :** le paquet y exigeait deux chiffres. Or 351 communes sur 1 605 ont des sections à lettre, 2 892 sections sur 27 474 (fichiers du cadastre publiés par Etalab, édition du 1er septembre 2026). Leurs références étaient refusées, et une seule faisait échouer la colonne entière.
+
+**Retenu :** les trois formes que le cadastre y porte, et elles seules : deux chiffres (`01`), une lettre derrière un zéro (`0A`), deux lettres (`AB`). La forme courte reste refusée en lecture et n'est jamais rendue, même pour une section à lettre. La casse reçue est gardée, comme ailleurs. Une section vide est refusée à l'assemblage : complétée en `00`, elle donnait une référence qui n'existe pas.
+
+**Écarté :** deux caractères quelconques (accepterait `A1` et `1A`, et un programme qui corrige les fautes de frappe proposerait `1Z` pour chaque `12`) ; la forme courte pour les seules sections à lettre (318 communes mêlent les deux sortes, et la forme d'un identifiant dépendrait de sa section) ; resserrer aussi le régime général, qui admet `1A` (une référence lue par la `1.0.0` cesserait de l'être).
+
 ## 2026-08-13 — Le banc d'essai encadre ses gains, et refuse ceux qu'il ne soutient pas
 
 **Contexte :** `benchmarks/` est le critère de succès de toute tâche de vitesse. Il mesurait chaque variante en entier, l'une après l'autre : le rapport publié mêlait l'écart entre les implémentations à la dérive de la machine entre deux moments. Le 2026-08-13, deux exécutions séparées ont ainsi annoncé +52 % là où il n'y avait rien.
@@ -217,6 +225,8 @@ Aucune des deux techniques n'est donc applicable sans garde. C'est la garde, et 
 **Rupture assumée vis-à-vis du v1 :** `idu_from_parts` prend ses arguments dans l'ordre canonique `(insee, com_abs, section, numero)`. Le v1 les prenait dans l'ordre `(insee, section, numero, com_abs)`, avec `com_abs` par défaut. Un appel positionnel du v1 recopié tel quel produirait une référence fausse sans erreur — signalé en tête de `MIGRATION.md`.
 
 ## 2026-08-09 — Pas d'identifiant court en Alsace-Moselle
+
+> Prémisse corrigée le 2026-12-25 : une section sur dix y a une lettre. La règle retenue ici tient.
 
 **Contexte :** l'identifiant court retire les zéros de tête de la section et du numéro. En Alsace-Moselle, les sections sont numériques : `to_short_id("57463123456789")` produirait `57463123456789` → `574631234` en appliquant la même règle, et plus rien ne dirait où finit la section.
 

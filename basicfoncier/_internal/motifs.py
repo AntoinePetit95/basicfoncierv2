@@ -8,10 +8,15 @@ Deux régimes coexistent :
 - **général** — la section se termine par une lettre, ce qui permet de la distinguer
   du numéro. La commune absorbée peut être omise, et chaque champ peut être privé de
   ses zéros de remplissage : c'est la forme courte, usuelle en saisie humaine.
-- **Alsace-Moselle** (départements 57, 67, 68) — les sections y sont entièrement
-  numériques. Plus rien ne sépare visuellement la section du numéro : seule la forme
-  longue, 14 chiffres exactement, est acceptable. Une forme courte y serait ambiguë,
-  elle est donc rejetée.
+- **Alsace-Moselle** (départements 57, 67, 68) : une section y porte deux chiffres, une
+  lettre derrière un zéro, ou deux lettres, et une même commune mêle souvent ces formes.
+  Derrière une section en chiffres, rien ne la sépare du numéro : « 112 » peut être 1 et
+  12, ou 11 et 2. Seule la forme longue, 14 caractères exactement, est donc acceptée,
+  quelle que soit la section.
+
+La règle d'Alsace-Moselle se lit au cadastre (fichiers d'Etalab du 1er septembre 2026,
+27 474 sections) : 24 582 à deux chiffres, 1 992 à deux lettres, 900 à une lettre derrière
+un zéro, et rien d'autre. Les sections à lettre sont dans 351 communes sur 1 605.
 
 Les motifs sont écrits en groupes nommés et sans classes raccourcies (``\\d``) afin
 d'être compris à l'identique par le moteur RE2 de PyArrow et par le module ``re``.
@@ -44,23 +49,23 @@ MOTIF_GENERAL = (
 MOTIF_ALSACE_MOSELLE = (
     r"^(?P<insee>[0-9]{5})"
     r"(?P<com_abs>[0-9]{3})"
-    r"(?P<section>[0-9]{2})"
+    r"(?P<section>[0-9]{2}|[0A-Za-z][A-Za-z])"
     r"(?P<numero>[0-9]{4})$"
 )
 
 #: Forme idu du régime général : les quatre champs à leur largeur pleine, section
 #: se terminant par une lettre. Ne sert qu'à reconnaître — pas à extraire — les
 #: références déjà canoniques, que l'on peut alors découper à positions fixes.
-#: Le régime Alsace-Moselle en est volontairement absent : une référence de 14
-#: chiffres y est canonique, mais une référence de 14 caractères à section
-#: alphabétique n'y est pas valide, et ce motif l'accepterait.
+#: Le régime Alsace-Moselle en est volontairement absent : ce motif y refuserait les
+#: sections en chiffres, et y accepterait « 1A », que le cadastre n'a pas.
 MOTIF_IDU_GENERAL = "^" + FRAGMENT_INSEE + r"[0-9]{3}[0-9A-Za-z][A-Za-z][0-9]{4}$"
 
 FORMAT_ATTENDU = (
     "insee (5 caractères, 2A / 2B admis en Corse) + "
     "commune absorbée (3 chiffres, facultative) + "
     "section (1 ou 2 caractères se terminant par une lettre) + numéro (1 à 4 chiffres) ; "
-    "en Alsace-Moselle (départements 57, 67, 68) : exactement 14 chiffres"
+    "en Alsace-Moselle (départements 57, 67, 68) : les 14 caractères au complet, "
+    "section de deux chiffres (01), d'une lettre derrière un zéro (0A) ou de deux lettres (AB)"
 )
 
 

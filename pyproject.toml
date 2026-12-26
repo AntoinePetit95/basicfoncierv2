@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "basicfoncier"
-version = "1.0.0"
+version = "1.0.1"
 description = "Références cadastrales et superficies foncières, vectorisées sur pandas"
 readme = "README.md"
 requires-python = ">=3.10"
@@ -58,6 +58,9 @@ basicfoncier = ["py.typed"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+# La commande `pytest`, seule, ne met pas la racine sur le chemin : sans cette ligne,
+# `tests/test_banc_d_essai.py` ne trouve pas `benchmarks`.
+pythonpath = ["."]
 addopts = "-q"
 
 [tool.ruff]
