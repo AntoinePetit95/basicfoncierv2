@@ -58,6 +58,9 @@ basicfoncier = ["py.typed"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+# La commande `pytest`, seule, ne met pas la racine sur le chemin : sans cette ligne,
+# `tests/test_banc_d_essai.py` ne trouve pas `benchmarks`.
+pythonpath = ["."]
 addopts = "-q"
 
 [tool.ruff]
